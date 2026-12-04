@@ -13,7 +13,7 @@ from .config import (
     OSM_COLUMNS,
     OSM_COUNT_RADIUS_KM,
     OSM_GRID_SIZE,
-    OSM_MAX_CONSECUTIVE_FAILURES,
+    OSM_MAX_FAILURES,
     OSM_TIME_BUDGET_MINUTES,
     OVERPASS_URLS,
 )
@@ -55,8 +55,8 @@ class OsmGridCache:
     """
     Per-cell disk cache of Overpass results. Failed cells are not cached, so they retry next run.
 
-    Network fetching stops once `time_budget_s` is spent or after `max_consecutive_failures`
-    failed cells in a row (Overpass down or rate-limiting). Remaining uncached cells are
+    Network fetching stops once `time_budget_s` is spent or after `max_failures`
+    failed cells (Overpass down or rate-limiting). Remaining uncached cells are
     treated as unavailable, so those detections fall back to the OSM-blind model instead
     of the whole run stalling. The cache fills up over successive runs.
     """
@@ -67,8 +67,9 @@ class OsmGridCache:
         fetch=query_overpass,
         polite_delay=1.0,
         time_budget_s=OSM_TIME_BUDGET_MINUTES * 60,
-        max_consecutive_failures=OSM_MAX_CONSECUTIVE_FAILURES,
+        max_failures=OSM_MAX_FAILURES,
         clock=time.monotonic,
+        bundle=None,
     ):
         self.cache_dir = cache_dir
         self.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -76,19 +77,25 @@ class OsmGridCache:
         self.polite_delay = polite_delay
         self.clock = clock
         self.deadline = None if time_budget_s is None else clock() + time_budget_s
-        self.max_consecutive_failures = max_consecutive_failures
-        self.consecutive_failures = 0
+        self.max_failures = max_failures
+        self.failures = 0
         self.stopped_reason = None
         self.memory = {}
         self.failed = set()
+        # Committed regional bundle (see osm_bundle.py): offline lookups, no Overpass needed.
+        if bundle is None:
+            from .osm_bundle import OsmBundle
+
+            bundle = OsmBundle()
+        self.bundle = bundle
 
     def _can_fetch(self):
         if self.stopped_reason:
             return False
         if self.deadline is not None and self.clock() > self.deadline:
             self.stopped_reason = "time budget used up"
-        elif self.max_consecutive_failures and self.consecutive_failures >= self.max_consecutive_failures:
-            self.stopped_reason = f"{self.consecutive_failures} cells failed in a row"
+        elif self.max_failures and self.failures >= self.max_failures:
+            self.stopped_reason = f"{self.failures} cells failed"
         if self.stopped_reason:
             log.warning("Stopping OSM downloads (%s); remaining cells use the OSM-blind model.", self.stopped_reason)
             return False
@@ -99,7 +106,10 @@ class OsmGridCache:
             return self.memory[cell]
 
         cache_file = self.cache_dir / f"cell_{cell[0]}_{cell[1]}.json"
-        if cache_file.exists():
+        bundled = self.bundle.get(cell) if self.bundle else None
+        if bundled is not None:
+            elements = bundled
+        elif cache_file.exists():
             elements = json.loads(cache_file.read_text(encoding="utf-8"))
         elif not self._can_fetch():
             elements = None
@@ -110,9 +120,8 @@ class OsmGridCache:
             elements = self.fetch(south, west, south + OSM_GRID_SIZE, west + OSM_GRID_SIZE)
             if elements is None:
                 self.failed.add(cell)
-                self.consecutive_failures += 1
+                self.failures += 1
             else:
-                self.consecutive_failures = 0
                 cache_file.write_text(json.dumps(elements), encoding="utf-8")
                 time.sleep(self.polite_delay)  # be polite to public Overpass servers
 

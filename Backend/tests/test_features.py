@@ -103,7 +103,7 @@ class TestOsmFeatures:
             calls.append(args)
             return None
 
-        cache = OsmGridCache(cache_dir=tmp_path, fetch=failing_fetch, polite_delay=0, max_consecutive_failures=2)
+        cache = OsmGridCache(cache_dir=tmp_path, fetch=failing_fetch, polite_delay=0, max_failures=2)
         for lat in (21.05, 22.05, 23.05):
             assert cache.around(lat, 72.05) is None
         assert len(calls) == 2
