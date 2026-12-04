@@ -10,6 +10,9 @@ from api.main import create_app
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BACKEND_DIR / "data"
 MODEL_FILE = BACKEND_DIR / "model" / "industrial_fire_rf.pkl"
+OSM_BLIND_MODEL_FILE = BACKEND_DIR / "model" / "industrial_fire_osm_blind_rf.pkl"
+METRICS_FILE = BACKEND_DIR / "model" / "metrics.json"
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 @pytest.fixture(scope="session")
@@ -19,15 +22,21 @@ def saved_predictions():
 
 
 @pytest.fixture(scope="session")
+def saved_features():
+    return pd.read_csv(DATA_DIR / "final_features.csv")
+
+
+@pytest.fixture(scope="session")
 def saved_history():
-    return pd.read_csv(DATA_DIR / "firms_history.xls")  # CSV content, legacy extension
+    return pd.read_csv(DATA_DIR / "firms_history.csv")
 
 
-def make_client(predictions_file, tmp_path):
+def make_client(predictions_file, tmp_path, metrics_file=None):
     settings = Settings(
         predictions_file=predictions_file,
         model_file=MODEL_FILE,
-        metrics_file=tmp_path / "missing_metrics.json",
+        osm_blind_model_file=OSM_BLIND_MODEL_FILE,
+        metrics_file=metrics_file or METRICS_FILE,
         cors_origins=("http://localhost:5173",),
     )
     return TestClient(create_app(settings))

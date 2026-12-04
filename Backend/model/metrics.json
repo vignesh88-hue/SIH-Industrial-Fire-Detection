@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-12-04T12:21:26+00:00",
+  "sklearn_version": "1.7.2",
+  "samples": {
+    "total": 390,
+    "labelled": 216,
+    "industrial": 164,
+    "non_industrial": 52,
+    "abstained": 174,
+    "spatial_groups": 48
+  },
+  "labels": {
+    "method": "weak supervision (rule over persistence and OpenStreetMap context)",
+    "rule": "industrial: industrial land use <= 2 km AND >= 7 active days in 30 AND >= 3 in 7; non-industrial: <= 2 active days in 30, 1 in 7, no hazardous infrastructure nearby and no industrial land use within 1 km; otherwise abstain"
+  },
+  "validation": "Spatial 5-fold GroupKFold over 0.1 degree grid cells",
+  "baselines": {
+    "frp_only_roc_auc": 0.515
+  },
+  "ablation": [
+    {
+      "name": "Single satellite pass (FRP, brightness, day/night)",
+      "features": [
+        "frp",
+        "bright_ti4",
+        "bright_ti5",
+        "is_night"
+      ],
+      "roc_auc": 0.503,
+      "f1": 0.707,
+      "precision": 0.779,
+      "recall": 0.646,
+      "accuracy": 0.593,
+      "confusion_matrix": {
+        "tn": 22,
+        "fp": 30,
+        "fn": 58,
+        "tp": 106
+      }
+    },
+    {
+      "name": "+ 30-day FRP history (OSM-blind model)",
+      "features": [
+        "frp",
+        "bright_ti4",
+        "bright_ti5",
+        "is_night",
+        "max_frp_30d",
+        "mean_frp_30d",
+        "recent_mean_frp_7d"
+      ],
+      "roc_auc": 0.87,
+      "f1": 0.833,
+      "precision": 0.919,
+      "recall": 0.762,
+      "accuracy": 0.769,
+      "confusion_matrix": {
+        "tn": 41,
+        "fp": 11,
+        "fn": 39,
+        "tp": 125
+      }
+    },
+    {
+      "name": "+ persistence counts",
+      "features": [
+        "frp",
+        "bright_ti4",
+        "bright_ti5",
+        "is_night",
+        "max_frp_30d",
+        "mean_frp_30d",
+        "recent_mean_frp_7d",
+        "active_days_30d",
+        "active_day_ratio_30d",
+        "total_detections_30d",
+        "recent_active_days_7d",
+        "recent_detections_7d"
+      ],
+      "roc_auc": 1.0,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "confusion_matrix": {
+        "tn": 52,
+        "fp": 0,
+        "fn": 0,
+        "tp": 164
+      }
+    },
+    {
+      "name": "+ OpenStreetMap context (production model)",
+      "features": [
+        "frp",
+        "bright_ti4",
+        "bright_ti5",
+        "is_night",
+        "max_frp_30d",
+        "mean_frp_30d",
+        "recent_mean_frp_7d",
+        "active_days_30d",
+        "active_day_ratio_30d",
+        "total_detections_30d",
+        "recent_active_days_7d",
+        "recent_detections_7d",
+        "nearest_industrial_km",
+        "nearest_power_plant_km",
+        "nearest_storage_tank_km",
+        "nearest_chimney_km",
+        "storage_tank_count_2km",
+        "chimney_count_2km",
+        "substation_count_2km"
+      ],
+      "roc_auc": 1.0,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "confusion_matrix": {
+        "tn": 52,
+        "fp": 0,
+        "fn": 0,
+        "tp": 164
+      }
+    }
+  ],
+  "models": {
+    "context": {
+      "features": [
+        "frp",
+        "bright_ti4",
+        "bright_ti5",
+        "is_night",
+        "max_frp_30d",
+        "mean_frp_30d",
+        "recent_mean_frp_7d",
+        "active_days_30d",
+        "active_day_ratio_30d",
+        "total_detections_30d",
+        "recent_active_days_7d",
+        "recent_detections_7d",
+        "nearest_industrial_km",
+        "nearest_power_plant_km",
+        "nearest_storage_tank_km",
+        "nearest_chimney_km",
+        "storage_tank_count_2km",
+        "chimney_count_2km",
+        "substation_count_2km"
+      ],
+      "feature_importances": [
+        {
+          "feature": "nearest_industrial_km",
+          "importance": 0.1663
+        },
+        {
+          "feature": "nearest_power_plant_km",
+          "importance": 0.1379
+        },
+        {
+          "feature": "total_detections_30d",
+          "importance": 0.1373
+        },
+        {
+          "feature": "active_day_ratio_30d",
+          "importance": 0.1239
+        },
+        {
+          "feature": "recent_active_days_7d",
+          "importance": 0.1077
+        },
+        {
+          "feature": "recent_detections_7d",
+          "importance": 0.1057
+        },
+        {
+          "feature": "active_days_30d",
+          "importance": 0.101
+        },
+        {
+          "feature": "substation_count_2km",
+          "importance": 0.0567
+        },
+        {
+          "feature": "nearest_storage_tank_km",
+          "importance": 0.0202
+        },
+        {
+          "feature": "nearest_chimney_km",
+          "importance": 0.0172
+        },
+        {
+          "feature": "max_frp_30d",
+          "importance": 0.0118
+        },
+        {
+          "feature": "storage_tank_count_2km",
+          "importance": 0.0081
+        },
+        {
+          "feature": "chimney_count_2km",
+          "importance": 0.0051
+        },
+        {
+          "feature": "recent_mean_frp_7d",
+          "importance": 0.0007
+        },
+        {
+          "feature": "mean_frp_30d",
+          "importance": 0.0003
+        },
+        {
+          "feature": "bright_ti5",
+          "importance": 0.0001
+        },
+        {
+          "feature": "bright_ti4",
+          "importance": 0.0
+        },
+        {
+          "feature": "frp",
+          "importance": 0.0
+        },
+        {
+          "feature": "is_night",
+          "importance": 0.0
+        }
+      ]
+    },
+    "osm_blind": {
+      "features": [
+        "frp",
+        "bright_ti4",
+        "bright_ti5",
+        "is_night",
+        "max_frp_30d",
+        "mean_frp_30d",
+        "recent_mean_frp_7d"
+      ],
+      "feature_importances": [
+        {
+          "feature": "max_frp_30d",
+          "importance": 0.4549
+        },
+        {
+          "feature": "bright_ti5",
+          "importance": 0.1453
+        },
+        {
+          "feature": "mean_frp_30d",
+          "importance": 0.1255
+        },
+        {
+          "feature": "recent_mean_frp_7d",
+          "importance": 0.096
+        },
+        {
+          "feature": "bright_ti4",
+          "importance": 0.0656
+        },
+        {
+          "feature": "is_night",
+          "importance": 0.0647
+        },
+        {
+          "feature": "frp",
+          "importance": 0.048
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Metrics measure agreement with the weak labels on held-out areas, not with confirmed incidents.",
+    "Models that see the persistence counts reproduce the rule on clear-cut cases (by construction); their value is calibrated probabilities for the ambiguous detections the rule abstains on.",
+    "The OSM-blind model shows how well thermal intensity history alone identifies industrial sources, which matters where OpenStreetMap coverage is missing."
+  ]
+}

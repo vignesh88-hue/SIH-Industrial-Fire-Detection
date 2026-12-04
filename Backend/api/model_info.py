@@ -32,11 +32,16 @@ def _describe_model(model_path, mtime):
     }
 
 
-def model_card(settings):
-    card = {"model": None, "metrics": None}
+def _describe(path):
+    return _describe_model(str(path), path.stat().st_mtime) if path.exists() else None
 
-    if settings.model_file.exists():
-        card["model"] = _describe_model(str(settings.model_file), settings.model_file.stat().st_mtime)
+
+def model_card(settings):
+    card = {
+        "model": _describe(settings.model_file),
+        "osm_blind_model": _describe(settings.osm_blind_model_file),
+        "metrics": None,
+    }
 
     if settings.metrics_file.exists():
         card["metrics"] = json.loads(settings.metrics_file.read_text(encoding="utf-8"))
