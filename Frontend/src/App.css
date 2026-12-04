@@ -1448,3 +1448,106 @@ select {
     padding: 14px 12px 20px;
   }
 }
+
+/* ============================================================
+   Loading / error / empty states, risk badges
+   ============================================================ */
+
+.state-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 260px;
+  margin: 24px auto;
+  padding: 32px 24px;
+  max-width: 520px;
+  text-align: center;
+  color: #475569;
+}
+
+.state-message h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.state-message p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.state-error svg {
+  color: #dc2626;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-pill {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.refresh-pill {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.refresh-pill:hover {
+  background: #f1f5f9;
+}
+
+.type-other {
+  background: #ffedd5;
+  border-color: #fed7aa;
+  color: #0f172a;
+}
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+}
+
+.risk-high {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.risk-moderate {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fed7aa;
+}
+
+.risk-low {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fef08a;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+}
