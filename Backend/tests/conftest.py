@@ -66,3 +66,12 @@ def detection(**overrides):
     }
     row.update(overrides)
     return row
+
+
+@pytest.fixture(autouse=True)
+def no_osm_bundle(monkeypatch, tmp_path):
+    """Tests control OSM data explicitly; ignore the committed regional bundle."""
+    import pipeline.osm_bundle as osm_bundle
+
+    original = osm_bundle.OsmBundle
+    monkeypatch.setattr(osm_bundle, "OsmBundle", lambda path=None: original(path=tmp_path / "no_bundle.json.gz"))

@@ -18,8 +18,8 @@ OSM_COUNT_RADIUS_KM = 2.0
 OSM_GRID_SIZE = 0.1  # degrees
 # Cap network time per run; uncached cells fall back to the OSM-blind model and
 # are fetched on later runs (the cache persists between runs).
-OSM_TIME_BUDGET_MINUTES = 25
-OSM_MAX_CONSECUTIVE_FAILURES = 3
+OSM_TIME_BUDGET_MINUTES = 10
+OSM_MAX_FAILURES = 5  # failed cells per run before giving up on Overpass
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
@@ -47,6 +47,7 @@ HTTP_HEADERS = {"User-Agent": "SIH-Industrial-Fire-Detection/1.0"}
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BACKEND_DIR / "data"
 OSM_CACHE_DIR = DATA_DIR / "osm_cache"
+OSM_BUNDLE_FILE = DATA_DIR / "osm_bundle.json.gz"
 MODEL_DIR = BACKEND_DIR / "model"
 ENV_FILE = BACKEND_DIR / ".env"
 

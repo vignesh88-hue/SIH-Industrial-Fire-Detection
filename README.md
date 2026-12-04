@@ -30,7 +30,7 @@ NASA FIRMS VIIRS ──► 30-day persistence ──► OpenStreetMap context �
 
 1. **Detect.** Download VIIRS NOAA-21 near-real-time fire detections for Gujarat, plus 29 extra days of history.
 2. **Persistence.** For each detection, count how many days the same 1 km spot burned in the last 30 and 7 days, and how hot it was.
-3. **Context.** Measure the distance to industrial land, power plants, storage tanks and chimneys from OpenStreetMap. Data is cached per 0.1° cell.
+3. **Context.** Measure the distance to industrial land, power plants, storage tanks and chimneys from OpenStreetMap. A bundled extract for Gujarat and western India (7,520 sites, `Backend/data/osm_bundle.json.gz`, built from Geofabrik with `python -m pipeline.osm_bundle`) makes this work offline; the public Overpass API is only used for areas outside it.
 4. **Classify.** A Random Forest estimates the probability that the source is routine industrial or persistent. Location is deliberately *not* a feature. Where OSM data is missing, a thermal-only model takes over.
 5. **Prioritise.**
 
