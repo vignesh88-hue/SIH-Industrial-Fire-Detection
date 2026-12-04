@@ -1,0 +1,9 @@
+# API + pipeline runtime
+fastapi>=0.115,<1.0
+uvicorn>=0.30
+pandas>=2.2
+numpy>=1.26
+# Must match the version the model was saved with (model/industrial_fire_rf.pkl)
+scikit-learn==1.7.2
+joblib>=1.4
+requests>=2.31

@@ -1,0 +1,20 @@
+[project]
+name = "sih-fire-detection-backend"
+version = "2.0.0"
+description = "Industrial fire detection pipeline and API (SIH 2026)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::sklearn.exceptions.InconsistentVersionWarning",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI Depends/Query in defaults

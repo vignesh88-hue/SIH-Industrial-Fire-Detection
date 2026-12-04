@@ -1,30 +1,7 @@
-# SIH Industrial Fire Detection — Frontend & API
+# SIH Industrial Fire Detection — Dashboard
 
-React + Vite dashboard and the FastAPI service that serves the predictions
-produced by `Backend/pipeline.py`.
-
-## API (`Backend_Integration/`)
-
-```bash
-cd Frontend/Backend_Integration
-pip install -r requirements.txt
-uvicorn app:app --reload --port 8000
-```
-
-The API reads `Backend/data/predictions_final.csv` and picks up new versions
-automatically when the pipeline rewrites the file.
-
-| Endpoint | Description |
-| --- | --- |
-| `GET /health` | Status, row count, data date range and data age |
-| `GET /api/detections` | Detections, newest first. Query: `risk` (repeatable: High/Moderate/Low), `industrial` (true/false), `start`, `end` (YYYY-MM-DD), `limit`, `offset`. Total in `X-Total-Count` header |
-| `GET /api/detections/{id}` | One detection by its stable ID |
-| `GET /api/summary` | Counts per risk level and FRP statistics |
-
-Environment variables:
-
-- `PREDICTIONS_FILE` — override the predictions CSV path
-- `CORS_ORIGINS` — extra allowed origins, comma separated
+React + Vite dashboard for the API in [`../Backend`](../Backend/README.md)
+(start it with `uvicorn api.main:app --port 8000` from `Backend/`).
 
 ## Dashboard
 
