@@ -8,11 +8,12 @@ async function getJson(path, signal) {
     if (error.name === 'AbortError') throw error
     throw new Error(`Cannot reach the API at ${API_URL}`)
   }
+
   if (!response.ok) {
-    let detail = `Backend returned ${response.status}`
+    let detail = `API returned ${response.status}`
     try {
       const body = await response.json()
-      if (body?.detail) detail = body.detail
+      if (typeof body?.detail === 'string') detail = body.detail
     } catch {
       // body was not JSON; keep the status message
     }
@@ -21,6 +22,18 @@ async function getJson(path, signal) {
   return response.json()
 }
 
-export const fetchDetections = (signal) => getJson('/api/detections', signal)
+/** Everything the dashboard needs, fetched in parallel. Optional parts fail soft. */
+export async function fetchDashboardData(signal) {
+  const optional = (promise) => promise.catch((error) => (error.name === 'AbortError' ? Promise.reject(error) : null))
 
-export const fetchHealth = (signal) => getJson('/health', signal)
+  const [detections, summary, daily, sites, health, model] = await Promise.all([
+    getJson('/api/detections', signal),
+    optional(getJson('/api/summary', signal)),
+    optional(getJson('/api/stats/daily', signal)),
+    optional(getJson('/api/sites', signal)),
+    optional(getJson('/health', signal)),
+    optional(getJson('/api/model', signal)),
+  ])
+
+  return { detections, summary, daily: daily || [], sites: sites || [], health, model }
+}
