@@ -5,6 +5,7 @@ End-to-end pipeline runner.
     python -m pipeline --days 10
     python -m pipeline --start 2026-08-27 --end 2026-09-25
     python -m pipeline --interval-hours 6    # keep running, refresh every 6 h
+    python -m pipeline --rescore             # re-score saved features (e.g. after retraining)
 
 The FIRMS key is read from FIRMS_MAP_KEY or Backend/.env.
 """
@@ -66,6 +67,17 @@ def run_pipeline(start_date, end_date, download=download_firms_data, osm_cache=N
     return predictions
 
 
+def rescore():
+    """Re-score the saved feature file with the current models (no downloads)."""
+    features = pd.read_csv(config.FINAL_FEATURES_FILE)
+    predictions = add_alert_priority(predict(features))
+    write_csv_atomic(predictions, config.PREDICTIONS_FILE)
+    log.info("Re-scored %d detections -> %s", len(predictions), config.PREDICTIONS_FILE)
+    if not predictions.empty:
+        log.info("Priority bands: %s", predictions["priority_band"].value_counts().to_dict())
+    return predictions
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(prog="python -m pipeline", description="SIH industrial fire detection pipeline")
     parser.add_argument("--start", help="Target start date YYYY-MM-DD")
@@ -79,6 +91,9 @@ def parse_args(argv=None):
         default=0,
         help="Re-run continuously every N hours (rolling window). 0 = run once.",
     )
+    parser.add_argument(
+        "--rescore", action="store_true", help="Only re-score data/final_features.csv with the current models"
+    )
     return parser.parse_args(argv)
 
 
@@ -91,6 +106,10 @@ def resolve_dates(args):
 def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     args = parse_args(argv)
+
+    if args.rescore:
+        rescore()
+        return 0
 
     if args.interval_hours <= 0:
         run_pipeline(*resolve_dates(args))

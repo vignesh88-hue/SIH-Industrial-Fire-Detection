@@ -2,12 +2,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline.predict import classify_risk, load_model, predict
+from pipeline.predict import classify_risk, load_model, load_osm_blind_model, predict
 from pipeline.scoring import add_alert_priority, priority_band
 
-from .conftest import MODEL_FILE, detection
+from .conftest import MODEL_FILE, OSM_BLIND_MODEL_FILE, detection
 
 PREDICTION_COLUMNS = ["probability_industrial", "prediction", "risk_level"]
+
+
+def models():
+    return {"model": load_model(MODEL_FILE), "osm_blind_model": load_osm_blind_model(OSM_BLIND_MODEL_FILE)}
 
 
 def scored(**overrides):
@@ -63,19 +67,32 @@ class TestAlertPriority:
 
 
 class TestPredict:
-    def test_reproduces_saved_predictions(self, saved_predictions):
-        features = saved_predictions.drop(columns=PREDICTION_COLUMNS)
-        result = predict(features, model=load_model(MODEL_FILE))
+    def test_reproduces_saved_predictions(self, saved_features, saved_predictions):
+        result = add_alert_priority(predict(saved_features, **models()))
         np.testing.assert_allclose(result["probability_industrial"], saved_predictions["probability_industrial"])
         assert (result["risk_level"] == saved_predictions["risk_level"]).all()
+        assert (result["priority_band"] == saved_predictions["priority_band"]).all()
+
+    def test_models_do_not_use_location(self):
+        for model in models().values():
+            assert not {"latitude", "longitude"} & set(model.feature_names_in_)
+
+    def test_osm_blind_fallback_when_osm_missing(self, saved_features):
+        rows = saved_features.head(3).copy()
+        rows.loc[rows.index[0], [c for c in rows.columns if c.endswith("_km") or c.endswith("_2km")]] = np.nan
+        rows.loc[rows.index[0], "osm_data_available"] = 0
+        result = predict(rows, **models())
+        assert list(result["probability_source"]) == ["osm_blind", "context", "context"]
+        first = result.iloc[0]
+        assert first["probability_industrial"] == first["probability_industrial_osm_blind"]
 
     def test_empty_input(self):
-        result = predict(pd.DataFrame(), model=load_model(MODEL_FILE))
+        result = predict(pd.DataFrame(), **models())
         assert set(PREDICTION_COLUMNS) <= set(result.columns)
 
     def test_missing_features_raise(self):
         with pytest.raises(ValueError, match="missing"):
-            predict(pd.DataFrame([detection()]), model=load_model(MODEL_FILE))
+            predict(pd.DataFrame([detection()]), **models())
 
     @pytest.mark.parametrize("p, band", [(0.9, "High"), (0.7, "High"), (0.5, "Moderate"), (0.1, "Low")])
     def test_classify_risk(self, p, band):

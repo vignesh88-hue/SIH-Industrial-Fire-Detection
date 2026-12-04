@@ -47,6 +47,7 @@ MODEL_DIR = BACKEND_DIR / "model"
 ENV_FILE = BACKEND_DIR / ".env"
 
 MODEL_FILE = MODEL_DIR / "industrial_fire_rf.pkl"
+OSM_BLIND_MODEL_FILE = MODEL_DIR / "industrial_fire_osm_blind_rf.pkl"
 METRICS_FILE = MODEL_DIR / "metrics.json"
 FIRMS_HISTORY_FILE = DATA_DIR / "firms_history.csv"
 FINAL_FEATURES_FILE = DATA_DIR / "final_features.csv"

@@ -72,7 +72,10 @@ def test_model_card(client):
     body = client.get("/api/model").json()
     assert body["model"]["algorithm"] == "RandomForestClassifier"
     assert body["model"]["feature_importances"]
-    assert body["metrics"] is None
+    assert body["osm_blind_model"]["features"]
+    assert "latitude" not in body["model"]["features"]
+    assert body["metrics"]["samples"]["labelled"] > 0
+    assert len(body["metrics"]["ablation"]) == 4
     assert [b["band"] for b in body["alert_priority"]["bands"]] == ["Critical", "High", "Watch", "Routine"]
 
 

@@ -42,6 +42,12 @@ class Detection(BaseModel):
     osm_data_available: int | None = None
 
     probability_industrial: float | None = Field(None, description="Model probability of an industrial source")
+    probability_industrial_osm_blind: float | None = Field(
+        None, description="Probability from the OSM-blind model (thermal intensity only)"
+    )
+    probability_source: Literal["context", "osm_blind"] | None = Field(
+        None, description="Which model produced probability_industrial"
+    )
     prediction: int | None = Field(None, description="1 = industrial / persistent source")
     risk_level: RiskLevel | None = Field(None, description="Band of probability_industrial (legacy)")
 
@@ -111,6 +117,7 @@ class Health(BaseModel):
 
 class ModelCard(BaseModel):
     model: dict | None = None
+    osm_blind_model: dict | None = None
     metrics: dict | None = None
     alert_priority: dict
 
