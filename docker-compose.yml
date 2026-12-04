@@ -1,0 +1,37 @@
+# Run the whole stack locally:  docker compose up --build
+#   Dashboard: http://localhost:5173
+#   API docs:  http://localhost:8000/docs
+services:
+  api:
+    build: ./Backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Pipeline runs inside the container write here, and the API picks them up.
+      - ./Backend/data:/app/data
+    env_file:
+      - path: ./Backend/.env
+        required: false
+
+  web:
+    build:
+      context: ./Frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+  # Optional: refresh data from NASA FIRMS (needs FIRMS_MAP_KEY in Backend/.env)
+  #   docker compose run --rm pipeline
+  pipeline:
+    build: ./Backend
+    command: ["python", "-m", "pipeline"]
+    user: root  
+    volumes:
+      - ./Backend/data:/app/data
+    env_file:
+      - path: ./Backend/.env
+        required: false
+    profiles: ["pipeline"]
