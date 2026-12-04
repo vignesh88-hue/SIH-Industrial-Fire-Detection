@@ -6,6 +6,8 @@ def test_health(client):
     assert body["status"] == "ok"
     assert body["detections"] == 390
     assert body["first_date"] == "2026-08-27"
+    assert body["latest_detection_at"].startswith("2026-09-25")
+    assert body["latest_detection_age_hours"] > 0
 
 
 def test_detections_have_stable_unique_ids(client):

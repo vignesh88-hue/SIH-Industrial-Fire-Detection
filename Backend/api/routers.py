@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from typing import Literal
 
+import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from . import analytics
@@ -39,11 +40,15 @@ def health(repo: DetectionRepository = Depends(get_repository)):
 
     df = repo.frame()
     updated = repo.updated_at()
+    now = datetime.now(timezone.utc)
+    latest = pd.to_datetime(df["detected_at"], utc=True, errors="coerce").max() if len(df) else pd.NaT
     return Health(
         status="ok",
         detections=len(df),
         data_updated_at=updated.isoformat(),
-        data_age_hours=round((datetime.now(timezone.utc) - updated).total_seconds() / 3600, 2),
+        data_age_hours=round((now - updated).total_seconds() / 3600, 2),
+        latest_detection_at=None if pd.isna(latest) else latest.isoformat(),
+        latest_detection_age_hours=None if pd.isna(latest) else round((now - latest).total_seconds() / 3600, 2),
         first_date=df["acq_date"].min() if len(df) else None,
         last_date=df["acq_date"].max() if len(df) else None,
     )
