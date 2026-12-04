@@ -1,2 +1,0 @@
-    command: ["python", "-m", "pipeline"]
-    user: root  

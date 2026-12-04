@@ -28,7 +28,7 @@ services:
   pipeline:
     build: ./Backend
     command: ["python", "-m", "pipeline"]
-    user: root  
+    user: root # needed to write to the mounted data folder
     volumes:
       - ./Backend/data:/app/data
     env_file:
