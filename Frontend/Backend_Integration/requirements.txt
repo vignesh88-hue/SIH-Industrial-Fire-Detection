@@ -1,0 +1,2 @@
+# Dependencies are maintained in Backend/requirements.txt
+-r ../../Backend/requirements.txt

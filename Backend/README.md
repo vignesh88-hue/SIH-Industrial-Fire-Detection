@@ -85,6 +85,13 @@ ruff check . && ruff format --check .
 
 ## Deploying on Render
 
+The existing Render service runs from `Frontend/Backend_Integration/`. That folder
+contains only a small entry point (`app.py` loads `Backend/api`) and a
+`requirements.txt` that includes `Backend/requirements.txt`, so the current
+Render settings keep working with no changes.
+
+For a new service you can point Render at this folder directly:
+
 - Root directory: `Backend`
 - Build command: `pip install -r requirements.txt`
 - Start command: `uvicorn api.main:app --host 0.0.0.0 --port $PORT`
