@@ -95,3 +95,33 @@ class TestOsmFeatures:
         assert cache.around(21.05, 72.05) is None
         assert cache.failed
         assert not list(tmp_path.glob("*.json"))
+
+    def test_stops_fetching_after_repeated_failures(self, tmp_path):
+        calls = []
+
+        def failing_fetch(*args):
+            calls.append(args)
+            return None
+
+        cache = OsmGridCache(cache_dir=tmp_path, fetch=failing_fetch, polite_delay=0, max_consecutive_failures=2)
+        for lat in (21.05, 22.05, 23.05):
+            assert cache.around(lat, 72.05) is None
+        assert len(calls) == 2
+        assert cache.stopped_reason
+
+    def test_time_budget_stops_new_fetches_but_cache_still_used(self, tmp_path):
+        tank = {"type": "node", "id": 7, "lat": 21.0, "lon": 72.0, "tags": {}}
+        now = [0.0]
+        calls = []
+
+        def fetch(*args):
+            calls.append(args)
+            now[0] += 10  # each query takes 10 "seconds"
+            return [tank]
+
+        cache = OsmGridCache(cache_dir=tmp_path, fetch=fetch, polite_delay=0, time_budget_s=95, clock=lambda: now[0])
+        assert cache.around(21.05, 72.05) == [tank]  # 9 cells, 90 s
+        assert cache.around(25.05, 72.05) is None  # budget exhausted part-way
+        assert len(calls) == 10
+        # Cells already downloaded keep working after the budget is spent.
+        assert cache.around(21.05, 72.05) == [tank]

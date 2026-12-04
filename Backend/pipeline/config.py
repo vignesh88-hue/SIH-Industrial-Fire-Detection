@@ -16,6 +16,10 @@ TEMPORAL_RADIUS_KM = 1.0
 # OpenStreetMap features
 OSM_COUNT_RADIUS_KM = 2.0
 OSM_GRID_SIZE = 0.1  # degrees
+# Cap network time per run; uncached cells fall back to the OSM-blind model and
+# are fetched on later runs (the cache persists between runs).
+OSM_TIME_BUDGET_MINUTES = 25
+OSM_MAX_CONSECUTIVE_FAILURES = 3
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
