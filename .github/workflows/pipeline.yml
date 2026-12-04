@@ -22,7 +22,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: Backend
@@ -52,10 +52,10 @@ jobs:
 
       - name: Restore OpenStreetMap cache
         if: steps.key.outputs.present == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: Backend/data/osm_cache
-          key: osm-cache-${{ github.run_id }}
+          key: osm-cache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: osm-cache-
 
       - name: Install dependencies
@@ -67,6 +67,14 @@ jobs:
         env:
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
         run: python -m pipeline --days "${{ github.event.inputs.days || '30' }}"
+
+      # Saved even if a later step fails, so OSM downloads accumulate across runs.
+      - name: Save OpenStreetMap cache
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: Backend/data/osm_cache
+          key: osm-cache-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Commit new data
         if: steps.key.outputs.present == 'true'
