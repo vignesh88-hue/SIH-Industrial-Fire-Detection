@@ -1,16 +1,57 @@
-# React + Vite
+# SIH Industrial Fire Detection — Frontend & API
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite dashboard and the FastAPI service that serves the predictions
+produced by `Backend/pipeline.py`.
 
-Currently, two official plugins are available:
+## API (`Backend_Integration/`)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cd Frontend/Backend_Integration
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8000
+```
 
-## React Compiler
+The API reads `Backend/data/predictions_final.csv` and picks up new versions
+automatically when the pipeline rewrites the file.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Endpoint | Description |
+| --- | --- |
+| `GET /health` | Status, row count, data date range and data age |
+| `GET /api/detections` | Detections, newest first. Query: `risk` (repeatable: High/Moderate/Low), `industrial` (true/false), `start`, `end` (YYYY-MM-DD), `limit`, `offset`. Total in `X-Total-Count` header |
+| `GET /api/detections/{id}` | One detection by its stable ID |
+| `GET /api/summary` | Counts per risk level and FRP statistics |
 
-## Expanding the Oxlint configuration
+Environment variables:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- `PREDICTIONS_FILE` — override the predictions CSV path
+- `CORS_ORIGINS` — extra allowed origins, comma separated
+
+## Dashboard
+
+```bash
+cd Frontend
+npm install
+npm run dev        # http://localhost:5173
+npm run lint
+npm run build
+```
+
+Set `VITE_API_URL` to point at the API (default `http://127.0.0.1:8000`).
+The dashboard refreshes data every 5 minutes.
+
+Views:
+
+- **Live Operational Map** — detections coloured by risk, filterable, with a detail inspector
+- **Detection Archive** — searchable, filterable table of all detections with full feature details
+- **Industrial Sources** — detections classified as industrial, grouped into ~2 km sites
+
+### Code layout
+
+```
+src/
+  App.jsx                 view switching + loading / error / empty states
+  hooks/useDetections.js  fetches /api/detections and /health, auto-refresh
+  lib/api.js              API client
+  lib/detections.js       API record -> UI model, formatting, site grouping
+  components/             Header, LiveView, ArchiveView, RoutineView, StateMessage
+```
