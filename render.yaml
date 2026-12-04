@@ -1,0 +1,26 @@
+# Render Blueprint for a fresh deployment of the whole stack.
+# The existing live services were created by hand and do not need this file;
+# use it only when creating new services via "New > Blueprint".
+services:
+  - type: web
+    name: sih-fire-api
+    runtime: python
+    rootDir: Backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: CORS_ORIGINS
+        sync: false # e.g. https://sih-fire-web.onrender.com
+
+  - type: web
+    name: sih-fire-web
+    runtime: static
+    rootDir: Frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # e.g. https://sih-fire-api.onrender.com
