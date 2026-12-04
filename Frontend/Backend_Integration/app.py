@@ -217,7 +217,7 @@ def get_summary():
     else:
         frp_column = None
 
-    if frp_column:
+    if frp_column and df[frp_column].notna().any():
         max_frp = float(df[frp_column].max())
         avg_frp = float(df[frp_column].mean())
     else:
