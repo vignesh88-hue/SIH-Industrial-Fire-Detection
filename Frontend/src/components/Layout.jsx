@@ -34,9 +34,9 @@ function ConnectionStatus() {
     <div className="topbar-status">
       <span className={`status-dot status-${status}`} aria-hidden="true" />
       <span title={error || undefined}>{label}</span>
-      {health?.data_updated_at && (
-        <span className="muted" title={health.data_updated_at}>
-          · data updated {formatRelative(health.data_updated_at)}
+      {health?.latest_detection_at && (
+        <span className="muted" title={`Pipeline last ran ${formatRelative(health.data_updated_at)}`}>
+          · latest satellite pass {formatRelative(health.latest_detection_at)}
         </span>
       )}
       <button
@@ -111,8 +111,8 @@ export default function Layout() {
         {stale && status !== 'loading' && (
           <div className="banner banner-warning" role="status">
             <TriangleAlert size={16} aria-hidden="true" />
-            Satellite data was last updated {formatRelative(health.data_updated_at)}. Run the pipeline to fetch new
-            detections.
+            No new satellite detections since {formatRelative(health.latest_detection_at || health.data_updated_at)}.
+            The automatic refresh may have stopped; check the &quot;Refresh detections&quot; workflow on GitHub.
           </div>
         )}
         {status === 'error' && hasData && (

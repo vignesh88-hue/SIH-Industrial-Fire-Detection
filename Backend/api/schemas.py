@@ -111,6 +111,8 @@ class Health(BaseModel):
     detections: int
     data_updated_at: str | None = None
     data_age_hours: float | None = None
+    latest_detection_at: str | None = None
+    latest_detection_age_hours: float | None = None
     first_date: str | None = None
     last_date: str | None = None
 

@@ -8,7 +8,9 @@ from api.config import Settings
 from api.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BACKEND_DIR / "data"
+# Frozen copy of the 2026-08-27..09-25 run, so tests do not change when the
+# scheduled refresh rewrites Backend/data.
+DATA_DIR = Path(__file__).resolve().parent / "fixtures" / "snapshot"
 MODEL_FILE = BACKEND_DIR / "model" / "industrial_fire_rf.pkl"
 OSM_BLIND_MODEL_FILE = BACKEND_DIR / "model" / "industrial_fire_osm_blind_rf.pkl"
 METRICS_FILE = BACKEND_DIR / "model" / "metrics.json"

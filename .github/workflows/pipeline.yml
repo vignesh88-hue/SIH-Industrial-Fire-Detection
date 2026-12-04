@@ -1,10 +1,11 @@
 name: Refresh detections
 
-# Runs the full pipeline every day and commits the new predictions.
+# Runs the full pipeline every 2 hours and commits new predictions when
+# NASA FIRMS has published new detections.
 # Requires the repository secret FIRMS_MAP_KEY (free key from NASA FIRMS).
 on:
   schedule:
-    - cron: "30 6 * * *" # 06:30 UTC daily, after the overnight VIIRS passes over India
+    - cron: "15 */2 * * *" # every 2 hours (GitHub may start scheduled runs a few minutes late)
   workflow_dispatch:
     inputs:
       days:
@@ -33,7 +34,7 @@ jobs:
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
         run: |
           if [ -z "$FIRMS_MAP_KEY" ]; then
-            echo "::warning::FIRMS_MAP_KEY secret is not set; skipping the refresh. See README > Daily data refresh."
+            echo "::warning::FIRMS_MAP_KEY secret is not set; skipping the refresh. See README > Automatic data refresh."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
@@ -81,4 +82,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh detections $(date -u +%Y-%m-%d)"
+          git pull --rebase --quiet
           git push

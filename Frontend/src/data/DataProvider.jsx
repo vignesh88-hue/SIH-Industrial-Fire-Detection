@@ -3,7 +3,9 @@ import { fetchDashboardData } from '../lib/api'
 import { DataContext } from './context'
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000
-const STALE_AFTER_HOURS = 24
+// VIIRS passes over Gujarat about twice a day and FIRMS publishes within ~3 h,
+// so no new detection for 36 h means the refresh has stopped.
+const STALE_AFTER_HOURS = 36
 
 const EMPTY = { detections: [], summary: null, daily: [], sites: [], health: null, model: null }
 
@@ -42,7 +44,7 @@ export default function DataProvider({ children }) {
 
   const value = useMemo(() => {
     const byId = new Map(state.detections.map((d) => [d.id, d]))
-    const ageHours = state.health?.data_age_hours
+    const ageHours = state.health?.latest_detection_age_hours ?? state.health?.data_age_hours
     return {
       ...state,
       byId,
