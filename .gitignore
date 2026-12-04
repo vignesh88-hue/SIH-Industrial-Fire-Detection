@@ -22,3 +22,6 @@ Thumbs.db
 # Local Jupyter / Anaconda files
 anaconda_projects/
 .virtual_documents/
+# Pipeline outputs / caches
+Backend/data/osm_cache/
+*.csv.tmp
