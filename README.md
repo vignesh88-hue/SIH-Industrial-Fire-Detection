@@ -101,7 +101,7 @@ pytest                              # 50 tests
 
 ## Automatic data refresh
 
-`.github/workflows/pipeline.yml` runs the pipeline every 2 hours. It commits the new predictions, and Render redeploys automatically. To turn it on, add your FIRMS key as a repository secret:
+`.github/workflows/pipeline.yml` runs the pipeline on a 2-hour schedule; GitHub skips or delays many scheduled runs, so in practice it runs every few hours, which still picks up each twice-daily satellite pass. It commits the new predictions, and Render redeploys automatically. To turn it on, add your FIRMS key as a repository secret:
 
 1. On GitHub, open the repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
 2. Name: `FIRMS_MAP_KEY`, value: your key → **Add secret**.
