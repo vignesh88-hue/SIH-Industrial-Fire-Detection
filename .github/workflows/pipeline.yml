@@ -1,11 +1,16 @@
 name: Refresh detections
 
-# Runs the full pipeline every 2 hours and commits new predictions when
+# Runs the full pipeline on a schedule and commits new predictions when
 # NASA FIRMS has published new detections.
 # Requires the repository secret FIRMS_MAP_KEY (free key from NASA FIRMS).
+#
+# The cron asks for every 2 hours, but GitHub drops or delays many scheduled
+# runs under load, so in practice it runs every ~4-13 hours. That is enough:
+# VIIRS passes over Gujarat about twice a day, so new detections arrive only
+# about twice daily. Use "Run workflow" (workflow_dispatch) for an immediate refresh.
 on:
   schedule:
-    - cron: "15 */2 * * *" # every 2 hours (GitHub may start scheduled runs a few minutes late)
+    - cron: "15 */2 * * *"
   workflow_dispatch:
     inputs:
       days:
