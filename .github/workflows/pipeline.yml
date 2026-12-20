@@ -40,10 +40,10 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.key.outputs.present == 'true'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.key.outputs.present == 'true'
         with:
           python-version: "3.12"
@@ -52,7 +52,7 @@ jobs:
 
       - name: Restore OpenStreetMap cache
         if: steps.key.outputs.present == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: Backend/data/osm_cache
           key: osm-cache-${{ github.run_id }}-${{ github.run_attempt }}
@@ -71,7 +71,7 @@ jobs:
       # Saved even if a later step fails, so OSM downloads accumulate across runs.
       - name: Save OpenStreetMap cache
         if: always() && steps.key.outputs.present == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: Backend/data/osm_cache
           key: osm-cache-${{ github.run_id }}-${{ github.run_attempt }}
