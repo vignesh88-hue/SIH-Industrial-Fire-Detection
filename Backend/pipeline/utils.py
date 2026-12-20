@@ -24,9 +24,17 @@ def load_env_file(path=ENV_FILE):
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-def http_request(method, url, retries=3, backoff=5, **kwargs):
-    """HTTP request with retries and exponential backoff; client errors (4xx except 429) fail immediately."""
-    kwargs.setdefault("timeout", 120)
+# (connect, read) seconds: an unreachable host fails fast, a slow download still has time to finish.
+DEFAULT_TIMEOUT = (15, 120)
+
+
+def http_request(method, url, retries=4, backoff=30, **kwargs):
+    """HTTP request with retries and exponential backoff; client errors (4xx except 429) fail immediately.
+
+    The defaults wait 30s, 60s, then 120s between attempts, so a few minutes of network or
+    server outage does not fail a scheduled refresh.
+    """
+    kwargs.setdefault("timeout", DEFAULT_TIMEOUT)
     kwargs.setdefault("headers", HTTP_HEADERS)
     for attempt in range(1, retries + 1):
         try:
